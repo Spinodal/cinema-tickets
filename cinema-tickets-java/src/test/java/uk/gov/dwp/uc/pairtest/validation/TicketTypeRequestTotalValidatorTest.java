@@ -20,8 +20,11 @@ class TicketTypeRequestTotalValidatorTest {
 
     @Test
     void invalidRequests() {
+        // too many tickets or individual type
         validateWithException(new TicketTypeRequest(Type.ADULT, MAX_PURCHASABLE_TICKETS + 1));
+        // Very large amount of tickets
         validateWithException(new TicketTypeRequest(Type.ADULT, Integer.MAX_VALUE));
+        // multiple tickets types that sum up to be greater than allowed amount
         validateWithException(new TicketTypeRequest(Type.ADULT, MAX_PURCHASABLE_TICKETS - 1),
                 new TicketTypeRequest(Type.CHILD, 1),
                 new TicketTypeRequest(Type.INFANT, 1));
@@ -29,12 +32,16 @@ class TicketTypeRequestTotalValidatorTest {
 
     @Test
     void validRequests() {
+        // single ticket
         underTest.validate(new TicketTypeRequest(Type.ADULT, 1));
+        // max allowed tickets
         underTest.validate(new TicketTypeRequest(Type.ADULT, MAX_PURCHASABLE_TICKETS));
+        // multiple ticket types
         underTest.validate(new TicketTypeRequest(Type.ADULT, 1),
                 new TicketTypeRequest(Type.CHILD, 1),
                 new TicketTypeRequest(Type.INFANT, 1));
 
+        // multiple ticket types summing up to max allowed quantity
         underTest.validate(new TicketTypeRequest(Type.ADULT, MAX_PURCHASABLE_TICKETS - 2),
                 new TicketTypeRequest(Type.CHILD, 1),
                 new TicketTypeRequest(Type.INFANT, 1));

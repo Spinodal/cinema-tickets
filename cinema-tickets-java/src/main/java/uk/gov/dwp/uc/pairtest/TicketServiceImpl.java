@@ -1,5 +1,6 @@
 package uk.gov.dwp.uc.pairtest;
 
+import org.apache.commons.lang3.ArrayUtils;
 import thirdparty.paymentgateway.TicketPaymentService;
 import thirdparty.paymentgateway.TicketPaymentServiceImpl;
 import thirdparty.seatbooking.SeatReservationService;
@@ -11,6 +12,7 @@ import uk.gov.dwp.uc.pairtest.seating.SeatService;
 import uk.gov.dwp.uc.pairtest.validation.*;
 
 import java.math.BigDecimal;
+import java.util.Arrays;
 import java.util.List;
 import java.util.logging.Logger;
 
@@ -43,13 +45,18 @@ public class TicketServiceImpl implements TicketService {
     public void purchaseTickets(Long accountId, TicketTypeRequest... ticketTypeRequests) throws InvalidPurchaseException {
         accountValidator.validate(accountId);
         LOGGER.info("Processing request for account [%d]".formatted(accountId));
-        if (ticketTypeRequests == null || ticketTypeRequests.length == 0) {
-            LOGGER.severe("Account [%d] attempting to purchase 0 tickets".formatted(accountId));
+
+        if (ArrayUtils.isEmpty(ticketTypeRequests)) {
+            LOGGER.severe("No ticket requests submitted for account [%d]".formatted(accountId));
             throw new InvalidPurchaseException();
+        } else if (Arrays.asList(ticketTypeRequests).contains(null)) {
+            LOGGER.severe("One or more ticket requests were null from account [%d]".formatted(accountId));
+            throw new InvalidPurchaseException();
+
         }
         ticketTypeRequestValidators.forEach(v -> v.validate(ticketTypeRequests));
 
-        // Everything can be now assumed to be valid
+        // Everything should now be valid
 
         BigDecimal totalCost = BigDecimal.ZERO;
         int totalSeats = 0;

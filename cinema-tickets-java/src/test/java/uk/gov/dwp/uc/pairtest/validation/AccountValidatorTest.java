@@ -16,6 +16,7 @@ class AccountValidatorTest {
 
     @Test
     void invalidAccounts() {
+        validateWithException(null);
         validateWithException(0L);
         validateWithException(-1L);
         validateWithException(Long.MIN_VALUE);
@@ -28,7 +29,7 @@ class AccountValidatorTest {
         underTest.validate(Long.MAX_VALUE);
     }
 
-    private void validateWithException(long accountId) {
+    private void validateWithException(Long accountId) {
         assertThrows(InvalidPurchaseException.class,
                 () -> underTest.validate(accountId),
                 "Expected invalid Purchase Exception was not thrown");

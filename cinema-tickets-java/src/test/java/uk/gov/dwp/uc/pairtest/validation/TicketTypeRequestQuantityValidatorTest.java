@@ -18,8 +18,11 @@ class TicketTypeRequestQuantityValidatorTest {
 
     @Test
     void testInvalidQuantity() {
+        // zero quantity
         validateExpectingException(new TicketTypeRequest(ADULT, 0));
+        // negative quantity
         validateExpectingException(new TicketTypeRequest(CHILD, -1));
+        // Very large negative quantity
         validateExpectingException(new TicketTypeRequest(INFANT, Integer.MIN_VALUE));
     }
 

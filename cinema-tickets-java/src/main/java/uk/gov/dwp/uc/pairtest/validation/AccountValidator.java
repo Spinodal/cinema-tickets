@@ -12,7 +12,7 @@ public class AccountValidator implements Validator<Long> {
 
     @Override
     public void validate(Long accountId) {
-        if (accountId <= 0) {
+        if (accountId == null || accountId <= 0) {
             LOGGER.severe("Invalid accountId [%d]".formatted(accountId));
             throw new InvalidPurchaseException();
         }
